@@ -1,1 +1,326 @@
-www.chongwufeng7.com
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>宠物逢七纪念日计算器</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    
+    <!-- 配置Tailwind自定义颜色（宠物主题色调） -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#F97316', // 温暖橙色（像小橘猫）
+                        secondary: '#EC4899', // 可爱粉色
+                        accent: '#3B82F6', // 柔和蓝色
+                        light: '#FFF7ED', // 暖米色背景
+                        neutral: '#78716C' // 柔和灰色
+                    },
+                    fontFamily: {
+                        rounded: ['"Comic Sans MS"', '"Marker Felt"', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .shadow-paw {
+                box-shadow: 0 5px 15px rgba(249, 115, 22, 0.15);
+            }
+            .border-dashed-cute {
+                border-image: url("data:image/svg+xml,%3Csvg width='100' height='20' viewBox='0 0 100 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M21.184 20c.357-.13.72-.264.888-.14 1.24.916 1.974 1.374 2.967 1.374 1.36 0 2.555-.813 2.555-1.888 0-.85-.622-1.722-1.628-2.345C30.1 15.53 36.23 14 50 14c13.768 0 19.9 1.53 23.428 3.667-1.006.623-1.628 1.495-1.628 2.345 0 1.075 1.195 1.888 2.555 1.888.993 0 1.727-.458 2.967-1.374.168-.125.53-.001.888.14 1.399.53 2.303 1.846 2.303 3.36V26H0v-2.64c0-1.514.904-2.83 2.303-3.36zM82.5 6.108c0-1.162-.94-2.108-2.108-2.108H21.608C20.447 4 19.5 4.946 19.5 6.108v5.162c0 1.162.94 2.108 2.108 2.108h58.784c1.168 0 2.108-.946 2.108-2.108V6.108z' fill='%23F97316' fill-opacity='0.3' fill-rule='evenodd'/%3E%3C/svg%3E") 20% repeat;
+            }
+            .animate-float {
+                animation: float 3s ease-in-out infinite;
+            }
+            @keyframes float {
+                0% { transform: translateY(0px); }
+                50% { transform: translateY(-10px); }
+                100% { transform: translateY(0px); }
+            }
+        }
+    </style>
+</head>
+<body class="bg-light min-h-screen font-rounded text-gray-800">
+    <div class="container mx-auto px-4 py-8 max-w-4xl">
+        <!-- 标题区域 -->
+        <header class="text-center mb-8 relative overflow-hidden">
+            <div class="absolute -top-10 -left-10 text-secondary/20 text-6xl rotate-12">
+                <i class="fa fa-paw"></i>
+            </div>
+            <div class="absolute -bottom-5 -right-5 text-accent/20 text-6xl -rotate-12">
+                <i class="fa fa-paw"></i>
+            </div>
+            
+            <div class="inline-block p-4 rounded-full bg-primary/10 mb-4 animate-float">
+                <i class="fa fa-paw text-4xl text-primary"></i>
+            </div>
+            <h1 class="text-[clamp(1.8rem,5vw,2.5rem)] font-bold text-primary mb-3">宠物逢七纪念日计算器</h1>
+            <p class="text-neutral max-w-2xl mx-auto">轻松计算毛孩子的头七到尾七纪念日</p>
+        </header>
+        
+        <!-- 计算器主体 -->
+        <div class="bg-white rounded-3xl shadow-paw p-6 md:p-8 mb-8 transform hover:shadow-lg transition-all duration-300 border-2 border-dashed border-primary/30">
+            <form id="calculator-form" class="space-y-6">
+                <div class="space-y-2">
+                    <label for="departure-date" class="block text-sm font-medium text-neutral flex items-center gap-2">
+                        <i class="fa fa-calendar text-secondary"></i>
+                        宠物离世日期
+                    </label>
+                    <input 
+                        type="date" 
+                        id="departure-date" 
+                        required
+                        class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all duration-300"
+                    >
+                </div>
+                
+                <div class="space-y-2">
+                    <label class="block text-sm font-medium text-neutral flex items-center gap-2">
+                        <i class="fa fa-clock-o text-secondary"></i>
+                        离世时间
+                    </label>
+                    <div class="flex items-center space-x-4">
+                        <div class="flex-1">
+                            <select id="hour" class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all duration-300">
+                                <!-- 动态生成小时选项 -->
+                            </select>
+                        </div>
+                        <span class="text-xl text-primary">:</span>
+                        <div class="flex-1">
+                            <select id="minute" class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all duration-300">
+                                <!-- 动态生成分钟选项 -->
+                            </select>
+                        </div>
+                    </div>
+                    <p class="text-xs text-neutral/70 mt-1 flex items-center gap-1">
+                        <i class="fa fa-info-circle text-accent"></i>
+                        注：晚上11点（23点）之后离世，将从第二天开始计算
+                    </p>
+                </div>
+                
+                <button 
+                    type="submit" 
+                    class="w-full bg-gradient-to-r from-primary to-secondary text-white font-bold py-3 px-6 rounded-xl transition-all duration-300 flex items-center justify-center gap-2 hover:shadow-lg hover:scale-[1.02] active:scale-[0.98]"
+                >
+                    <i class="fa fa-calculator"></i>
+                    <span>计算纪念日</span>
+                </button>
+            </form>
+        </div>
+        
+        <!-- 结果展示区域 -->
+        <div id="result-container" class="hidden space-y-6">
+            <div class="bg-white rounded-3xl shadow-paw p-6 md:p-8 transform hover:shadow-lg transition-all duration-300 border-2 border-dashed border-accent/30">
+                <h2 class="text-xl font-bold mb-4 flex items-center gap-2 text-accent">
+                    <i class="fa fa-calendar-check-o"></i>
+                    <span>逢七纪念日结果</span>
+                </h2>
+                
+                <div class="text-sm text-neutral mb-6 p-3 bg-accent/5 rounded-lg">
+                    <p>根据 <span id="calculated-from" class="font-medium text-accent"></span> 开始计算</p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="anniversaries-list">
+                    <!-- 纪念日结果将动态插入这里 -->
+                </div>
+            </div>
+            
+            <!-- 纪念建议 -->
+            <div class="bg-white rounded-3xl shadow-paw p-6 md:p-8 transform hover:shadow-lg transition-all duration-300 border-2 border-dashed border-secondary/30">
+                <h3 class="text-lg font-bold mb-4 flex items-center gap-2 text-secondary">
+                    <i class="fa fa-heart"></i>
+                    <span>纪念小建议</span>
+                </h3>
+                <ul class="space-y-3 text-neutral list-disc pl-5">
+                    <li class="flex items-start gap-2">
+                        <i class="fa fa-paw text-primary mt-1"></i>
+                        <span>头七、三七、五七、尾七是比较重要的日子哦</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <i class="fa fa-paw text-primary mt-1"></i>
+                        <span>可以准备毛孩子生前爱吃的小零食和喜欢的玩具</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <i class="fa fa-paw text-primary mt-1"></i>
+                        <span>安静地陪伴它，说说心里话，它一定能感受到</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <i class="fa fa-paw text-primary mt-1"></i>
+                        <span>如果烧纸纪念，一定要注意安全，避免火灾呀</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- 页脚 -->
+        <footer class="text-center text-neutral/60 text-sm mt-10 p-4 border-t border-dashed border-primary/20">
+            <p>愿每只小可爱都能在汪星/喵星幸福快乐 <i class="fa fa-heart text-secondary"></i></p>
+        </footer>
+    </div>
+
+    <script>
+        // 生成小时和分钟选项
+        const hourSelect = document.getElementById('hour');
+        const minuteSelect = document.getElementById('minute');
+        
+        // 生成小时选项 (0-23)
+        for (let i = 0; i < 24; i++) {
+            const option = document.createElement('option');
+            option.value = i;
+            option.textContent = i.toString().padStart(2, '0');
+            hourSelect.appendChild(option);
+        }
+        
+        // 生成分钟选项 (0-59，每15分钟一个选项)
+        for (let i = 0; i < 60; i += 15) {
+            const option = document.createElement('option');
+            option.value = i;
+            option.textContent = i.toString().padStart(2, '0');
+            minuteSelect.appendChild(option);
+        }
+        
+        // 设置默认时间为当前时间
+        const now = new Date();
+        hourSelect.value = now.getHours();
+        
+        // 找到最接近的15分钟间隔
+        const closestQuarter = Math.round(now.getMinutes() / 15) * 15;
+        minuteSelect.value = closestQuarter;
+        
+        // 表单提交处理
+        document.getElementById('calculator-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const departureDate = document.getElementById('departure-date').value;
+            const hour = parseInt(document.getElementById('hour').value);
+            const minute = parseInt(document.getElementById('minute').value);
+            
+            if (!departureDate) {
+                alert('请选择宠物离世日期');
+                return;
+            }
+            
+            // 计算起始日期
+            let startDate = new Date(departureDate);
+            startDate.setHours(hour, minute, 0, 0);
+            
+            // 判断是否需要从第二天开始计算 (23点之后)
+            if (hour >= 23) {
+                startDate.setDate(startDate.getDate() + 1);
+            }
+            
+            // 计算各个逢七日期
+            const anniversaries = [];
+            const titles = ['头七', '二七', '三七', '四七', '五七', '六七', '尾七（七七）'];
+            
+            for (let i = 1; i <= 7; i++) {
+                const date = new Date(startDate);
+                date.setDate(date.getDate() + i * 7 - 1); // 减1是因为从第0天开始计算
+                
+                anniversaries.push({
+                    title: titles[i-1],
+                    day: i * 7,
+                    date: date
+                });
+            }
+            
+            // 显示结果
+            displayResults(startDate, anniversaries);
+        });
+        
+        // 显示计算结果
+        function displayResults(startDate, anniversaries) {
+            // 格式化起始日期显示
+            const startDateFormatted = formatDate(startDate);
+            document.getElementById('calculated-from').textContent = startDateFormatted;
+            
+            // 生成纪念日列表
+            const listContainer = document.getElementById('anniversaries-list');
+            listContainer.innerHTML = '';
+            
+            // 可爱的宠物图标数组
+            const petIcons = [
+                '<i class="fa fa-paw text-primary"></i>',
+                '<i class="fa fa-dog text-accent"></i>',
+                '<i class="fa fa-cat text-secondary"></i>',
+                '<i class="fa fa-paw text-accent"></i>',
+                '<i class="fa fa-dog text-primary"></i>',
+                '<i class="fa fa-cat text-accent"></i>',
+                '<i class="fa fa-paw text-secondary"></i>'
+            ];
+            
+            anniversaries.forEach((anniversary, index) => {
+                const isImportant = [0, 2, 4, 6].includes(index); // 头七、三七、五七、尾七
+                const dateFormatted = formatDate(anniversary.date);
+                const dayOfWeek = getDayOfWeek(anniversary.date.getDay());
+                
+                const item = document.createElement('div');
+                item.className = `p-4 rounded-2xl transition-all duration-300 hover:shadow-md ${
+                    isImportant 
+                        ? 'bg-gradient-to-br from-primary/10 to-secondary/10 border-2 border-primary/20' 
+                        : 'bg-gray-50 border-2 border-gray-100'
+                }`;
+                
+                item.innerHTML = `
+                    <div class="flex justify-between items-start mb-2">
+                        <h4 class="font-bold flex items-center gap-2 ${isImportant ? 'text-primary' : 'text-neutral'}">
+                            ${petIcons[index]}
+                            ${anniversary.title}
+                        </h4>
+                        <span class="text-xs px-3 py-1 rounded-full ${
+                            isImportant 
+                                ? 'bg-primary text-white' 
+                                : 'bg-gray-100 text-neutral'
+                        }">第${anniversary.day}天</span>
+                    </div>
+                    <p class="text-lg font-bold text-gray-800">${dateFormatted}</p>
+                    <p class="text-sm text-neutral">${dayOfWeek}</p>
+                `;
+                
+                listContainer.appendChild(item);
+            });
+            
+            // 显示结果区域并添加动画效果
+            const resultContainer = document.getElementById('result-container');
+            resultContainer.classList.remove('hidden');
+            resultContainer.style.opacity = '0';
+            resultContainer.style.transform = 'translateY(20px)';
+            resultContainer.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+            
+            setTimeout(() => {
+                resultContainer.style.opacity = '1';
+                resultContainer.style.transform = 'translateY(0)';
+            }, 50);
+            
+            // 滚动到结果区域
+            resultContainer.scrollIntoView({
+                behavior: 'smooth'
+            });
+        }
+        
+        // 格式化日期为 年-月-日
+        function formatDate(date) {
+            const year = date.getFullYear();
+            const month = (date.getMonth() + 1).toString().padStart(2, '0');
+            const day = date.getDate().toString().padStart(2, '0');
+            
+            return `${year}-${month}-${day}`;
+        }
+        
+        // 获取星期几
+        function getDayOfWeek(dayIndex) {
+            const days = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+            return days[dayIndex];
+        }
+    </script>
+</body>
+</html>
