@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>宠物逢七纪念日计算器</title>
     <style>
-        /* 全局样式和配色 */
+        /* 6. 界面视觉：卡其色为主色调，高雅、和谐、温和、舒适 */
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background-color: #F5F5DC; /* 柔和的米色/卡其色背景 */
@@ -25,7 +25,7 @@
             padding: 30px;
             border-radius: 12px;
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-            border: 1px solid #C3B091; /* 卡其色边框 */
+            border: 1px solid #C3B091; /* 主卡其色边框 */
         }
 
         h1 {
@@ -36,7 +36,7 @@
             padding-bottom: 10px;
         }
 
-        /* 输入区域样式 */
+        /* 5. 界面操作符合用户使用习惯，布局比例和谐 */
         .input-group {
             display: flex;
             flex-direction: column;
@@ -45,7 +45,7 @@
 
         .input-group label {
             font-weight: bold;
-            color: #5D493E; /* 棕褐色文字 */
+            color: #5D493E; 
             margin-bottom: 8px;
         }
 
@@ -66,7 +66,6 @@
             background-color: #FFFDF8;
         }
 
-        /* 按钮样式 */
         button {
             width: 100%;
             padding: 12px;
@@ -76,15 +75,11 @@
             border-radius: 6px;
             font-size: 18px;
             cursor: pointer;
-            transition: background-color 0.3s ease, transform 0.1s ease;
+            transition: background-color 0.3s ease;
         }
 
         button:hover {
-            background-color: #A59173; /* 按钮悬停变深 */
-        }
-
-        button:active {
-            transform: scale(0.99);
+            background-color: #A59173; 
         }
 
         /* 结果区域样式 */
@@ -95,23 +90,18 @@
         }
 
         .result-item {
-            background-color: #FFFDF8; /* 浅米色背景 */
+            background-color: #FFFDF8; 
             padding: 15px;
             margin-bottom: 15px;
             border-left: 5px solid #C3B091;
             border-radius: 4px;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
         }
 
+        /* 4. 着重标注头七，三七，五七，七七 */
         .result-item.highlight {
-            border-left-color: #A52A2A; /* 重点标注使用棕红色 */
-            background-color: #F8F4EE; /* 略深的米色背景 */
+            border-left-color: #A52A2A; /* 棕红色高亮 */
+            background-color: #F8F4EE; 
             box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-        }
-
-        .result-item h3 {
-            margin-top: 0;
-            color: #5D493E;
         }
 
         .result-item.highlight h3 {
@@ -156,14 +146,14 @@
     <script src="lunar.js"></script>
 
     <script>
-        // 纪念意义数据 (根据一般传统和情境创建)
+        // 纪念意义数据 (用于满足要求 3)
         const MEMORIAL_MEANING = [
             "", // 占位，n从1开始
             "头七：宠魂从阎罗王处取得通行证，回到阳间探视亲友，为告别之期。",
             "二七：宠魂会经过“过七殿”，开始适应新的旅程。",
             "三七：宠魂与家人朋友正式告别，家属诵经回向功德，助其超脱。",
             "四七：宠魂仍在世间徘徊，寄托哀思，为其积福。",
-            "五七：宠魂历经阴间试炼，度过“五七之痛”，为承前启后的关键祭奠日，祈愿其安心前行、早获安宁。",
+            "五七：宠魂经历阴间试炼，度过“五七之痛”为承前启后的祭祀日，祈愿器安心前行。",
             "六七：宠魂即将进入轮回，亲友应持续祝福与祈祷。",
             "七七：宠魂正式进入轮回转世，是全部守丧期的结束，需准备最终祭祀。"
         ];
@@ -184,25 +174,27 @@
             const [hour, minute] = timeInput.split(':').map(Number);
 
             // 1. 确定起始日 (Start Date)
-            let startDate = new Date(year, month - 1, day, hour, minute); // JavaScript Month is 0-indexed
+            // JavaScript Month is 0-indexed (Jan=0)
+            let startDate = new Date(year, month - 1, day, hour, minute); 
 
+            // 2. 计算规则 - 特殊时间判断 (23:00 及以后)
             if (hour >= 23) {
-                // 特殊时间：23:00 及以后离世，起始日延后 1 天
+                // 起始日延后 1 天
                 startDate.setDate(startDate.getDate() + 1);
-                resultsDiv.innerHTML += `<p style="color: #A52A2A; text-align: center; margin-bottom: 20px;">**注意：离世时间 (${timeInput}) 在 23:00 或之后，起始日顺延 1 天。**</p>`;
+                resultsDiv.innerHTML += `<p style="color: #A52A2A; text-align: center; margin-bottom: 20px;">**起始日顺延：** 离世时间 (${timeInput}) 在 23:00 或之后，起始日延后至 ${startDate.getFullYear()}年${startDate.getMonth() + 1}月${startDate.getDate()}日。</p>`;
             } else {
                  resultsDiv.innerHTML += `<p style="color: #5D493E; text-align: center; margin-bottom: 20px;">起始日：${startDate.getFullYear()}年${startDate.getMonth() + 1}月${startDate.getDate()}日。</p>`;
             }
 
 
-            // 获取起始日的年/月/日（确保是起始日的午夜，方便后续计算）
+            // 获取确定后的起始日的年/月/日 (方便后续日期加法计算)
             const startYear = startDate.getFullYear();
             const startMonth = startDate.getMonth(); // 0-indexed
             const startDay = startDate.getDate();
 
-            // 2. 循环计算逢七纪念日
+            // 2. 循环计算逢七纪念日 (n=1 to 7)
             for (let n = 1; n <= 7; n++) {
-                // 计算规则: 起始日 + (n * 7 - 1) 天
+                // 基础公式: 起始日 + (n * 7 - 1) 天
                 const daysToAdd = n * 7 - 1;
 
                 // 创建新的日期对象进行计算
@@ -215,16 +207,17 @@
 
                 // 3. 融合 lunar.js 获取黄历信息
                 let lunarInfo = '（lunar.js 未加载或计算失败）';
-                let isHighlight = (n === 1 || n === 3 || n === 5 || n === 7);
+                let isHighlight = (n === 1 || n === 3 || n === 5 || n === 7); // 4. 着重标注
                 let title = ['头七', '二七', '三七', '四七', '五七', '六七', '七七'][n-1];
                 let meaning = MEMORIAL_MEANING[n];
 
                 try {
-                    // 使用 lunar.js 的 Solar.fromYmdHms (注意月是 1-indexed)
                     if (typeof Solar !== 'undefined' && Solar.fromYmdHms) {
+                        // 使用 lunar.js 的 Solar.fromYmdHms (月是 1-indexed)
                         const solar = Solar.fromYmdHms(commemYear, commemMonth, commemDay, 0, 0, 0);
                         const lunar = solar.getLunar();
-                        // toFullString 包含干支、宜忌等信息，作为黄历显示
+                        
+                        // toFullString 包含农历日期、干支以及黄历的宜忌等完整信息
                         lunarInfo = lunar.toFullString();
                     }
                 } catch (e) {
@@ -237,11 +230,10 @@
                         <h3>${title}
                         <div class="date-info">
                             阳历日期：<strong>${commemYear}年${commemMonth}月${commemDay}日</strong><br>
-                            距起始日：${daysToAdd} 天
                         </div>
                         <p><strong>纪念意义：</strong>${meaning}</p>
                         <div class="lunar-info">
-                            <strong>逢七黄历：</strong>${lunarInfo}
+                            <strong>黄历信息：</strong>${lunarInfo}
                         </div>
                     </div>
                 `;
