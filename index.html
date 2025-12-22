@@ -3,253 +3,232 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>宠物逢七纪念日计算器</title>
+    <title>宠物纪念日计算器</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lunar-javascript/lunar.js"></script>
     <style>
-        /* 6. 界面视觉：卡其色为主色调，高雅、和谐、温和、舒适 */
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #F5F5DC; /* 柔和的米色/卡其色背景 */
-            color: #333333;
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background-color: #F5F5DC;
+            color: #4A3E3E;
             margin: 0;
             padding: 20px;
             display: flex;
-            justify-content: center;
-            align-items: flex-start;
-            min-height: 100vh;
+            flex-direction: column;
+            align-items: center;
         }
 
         .calculator-container {
-            width: 90%;
-            max-width: 800px;
-            background-color: #FFFFFF; /* 白色卡片背景 */
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-            border: 1px solid #C3B091; /* 主卡其色边框 */
+            width: 100%;
+            max-width: 500px;
+            background-color: #FFFFFF;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(139, 115, 85, 0.2);
+            border: 1px solid #D2B48C;
+            box-sizing: border-box;
         }
 
         h1 {
-            color: #8B7355; /* 深卡其色标题 */
+            color: #8B7355;
             text-align: center;
-            margin-bottom: 30px;
-            border-bottom: 2px solid #E0D4C0;
-            padding-bottom: 10px;
+            font-size: 1.4rem;
+            margin-bottom: 25px;
+            letter-spacing: 2px;
         }
 
-        /* 5. 界面操作符合用户使用习惯，布局比例和谐 */
-        .input-group {
-            display: flex;
-            flex-direction: column;
-            margin-bottom: 20px;
-        }
+        .input-box { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: bold; color: #704214; }
+        .row { display: flex; gap: 10px; }
+        input { flex: 1; padding: 12px; border: 1px solid #C3B091; border-radius: 8px; outline: none; font-size: 16px; }
 
-        .input-group label {
-            font-weight: bold;
-            color: #5D493E; 
-            margin-bottom: 8px;
-        }
+        .btn-group { display: flex; gap: 10px; margin-top: 10px; }
+        button { flex: 1; padding: 12px; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; transition: 0.3s; }
+        .calc-btn { background-color: #C3B091; color: white; }
+        .calc-btn:hover { background-color: #A59173; }
+        .save-btn { background-color: #8B7355; color: white; display: none; }
+        .save-btn:hover { background-color: #5D493E; }
 
-        .datetime-input {
-            display: flex;
-            gap: 15px;
-            flex-wrap: wrap;
-        }
-
-        .datetime-input input[type="date"],
-        .datetime-input input[type="time"] {
-            padding: 10px;
-            border: 1px solid #C3B091;
-            border-radius: 6px;
-            font-size: 16px;
-            flex-grow: 1;
-            min-width: 150px;
-            background-color: #FFFDF8;
-        }
-
-        button {
-            width: 100%;
-            padding: 12px;
-            background-color: #C3B091; /* 主卡其色按钮 */
-            color: white;
-            border: none;
-            border-radius: 6px;
-            font-size: 18px;
-            cursor: pointer;
-            transition: background-color 0.3s ease;
-        }
-
-        button:hover {
-            background-color: #A59173; 
-        }
-
-        /* 结果区域样式 */
-        #results {
-            margin-top: 30px;
-            padding-top: 20px;
-            border-top: 2px dashed #E0D4C0;
-        }
-
+        #results { margin-top: 25px; }
+        
+        /* 基础样式 */
         .result-item {
-            background-color: #FFFDF8; 
+            background-color: #FFFAF0;
             padding: 15px;
-            margin-bottom: 15px;
-            border-left: 5px solid #C3B091;
-            border-radius: 4px;
+            margin-bottom: 18px;
+            border-radius: 8px;
+            border: 1px solid #E0D4C0;
+            border-left: 5px solid #D2B48C;
+            transition: transform 0.2s;
         }
+        
+        /* 头、三、五、七七的突出样式：加阴影、加深边框、背景微调 */
+        .highlight { 
+            border: 1px solid #CD5C5C;
+            border-left: 6px solid #CD5C5C; 
+            background-color: #FFF5F5;
+            /* 添加阴影突出 */
+            box-shadow: 0 6px 12px rgba(205, 92, 92, 0.15);
+            transform: scale(1.02); /* 轻微放大凸显立体感 */
+        }
+        
+        .result-item h3 { margin: 0 0 8px 0; font-size: 1.1rem; color: #8B4513; }
+        .highlight h3 { color: #CD5C5C; font-weight: bold; }
 
-        /* 4. 着重标注头七，三七，五七，七七 */
-        .result-item.highlight {
-            border-left-color: #A52A2A; /* 棕红色高亮 */
-            background-color: #F8F4EE; 
-            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-        }
-
-        .result-item.highlight h3 {
-            color: #A52A2A;
-            font-size: 1.2em;
-        }
-
-        .date-info {
-            font-size: 1.1em;
-            margin-bottom: 10px;
-        }
-
-        .lunar-info {
-            font-style: italic;
-            color: #777;
-            margin-top: 10px;
-            padding: 5px 0;
-            border-top: 1px dotted #ccc;
-        }
+        .date-text { font-size: 1.1rem; font-weight: bold; margin-bottom: 5px; }
+        .meaning { font-size: 0.9rem; color: #666; line-height: 1.5; }
+        .lunar { font-size: 0.85rem; color: #8B7355; margin-top: 8px; border-top: 1px solid #EEE; padding-top: 5px; }
+        
+        .watermark { text-align: center; font-size: 12px; color: #C3B091; margin-top: 20px; display: none; }
     </style>
 </head>
 <body>
 
-    <div class="calculator-container">
-        <h1>爱宠归程 · 逢七纪念日计算</h1>
+<div class="calculator-container" id="mainCard">
+    <h1>爱宠归程 · 纪念日查询</h1>
 
-        <div class="input-group">
-            <label for="passingDate">离世日期与时间 (年/月/日 & 时:分)</label>
-            <div class="datetime-input">
-                <input type="date" id="passingDate" required>
-                <input type="time" id="passingTime" value="12:00" required>
-            </div>
-        </div>
-
-        <button onclick="calculateCommemorationDates()">开始计算</button>
-
-        <div id="results">
-            <p style="text-align: center; color: #777;">请选择离世日期和时间，点击“开始计算”。</p>
+    <div class="input-box">
+        <label>离世的具体日期与时间</label>
+        <div class="row">
+            <input type="date" id="pDate">
+            <input type="time" id="pTime" value="12:00">
         </div>
     </div>
 
-    <script src="lunar.js"></script>
+    <div class="btn-group">
+        <button class="calc-btn" onclick="runLogic()">计算纪念日</button>
+        <button id="sBtn" class="save-btn" onclick="exportImg()">保存图片</button>
+    </div>
 
-    <script>
-        // 纪念意义数据 (用于满足要求 3)
-        const MEMORIAL_MEANING = [
-            "", // 占位，n从1开始
-            "头七：宠魂从阎罗王处取得通行证，回到阳间探视亲友，为告别之期。",
-            "二七：宠魂会经过“过七殿”，开始适应新的旅程。",
-            "三七：宠魂与家人朋友正式告别，家属诵经回向功德，助其超脱。",
-            "四七：宠魂仍在世间徘徊，寄托哀思，为其积福。",
-            "五七：宠魂经历阴间试炼，度过“五七之痛”为承前启后的祭祀日，祈愿器安心前行。",
-            "六七：宠魂即将进入轮回，亲友应持续祝福与祈祷。",
-            "七七：宠魂正式进入轮回转世，是全部守丧期的结束，需准备最终祭祀。"
-        ];
+    <div id="results"></div>
+    <div class="watermark" id="wm">此单据由“宠物纪念日计算器”生成</div>
+</div>
 
-        // 核心计算函数
-        function calculateCommemorationDates() {
-            const dateInput = document.getElementById('passingDate').value;
-            const timeInput = document.getElementById('passingTime').value;
-            const resultsDiv = document.getElementById('results');
-            resultsDiv.innerHTML = '';
+<script>
+    const TIPS = {
+        1: "头七：魂归故里。爱宠会回到家中最后看望主人，请为它留一盏温暖的灯。",
+        2: "二七：感知告别。爱宠开始适应新的旅程，情绪逐渐平静。",
+        3: "三七：往生开启。正式进入轮回之路，主人的思念会化作前行的光。",
+        4: "四七：积德祈福。为其诵念祝福，寄托哀思，祝愿其少受苦难。",
+        5: "五七：祭祀高峰。传说是情感最深的一天，祈愿爱宠度过试炼，安心前行。",
+        6: "六七：即将圆满。距离轮回的彼岸越来越近，爱意始终伴它左右。",
+        7: "七七：断七圆满。守丧期结束，爱宠正式进入轮回转世。",
+        100: "百天纪念：卒哭纪念。悲伤告一段落，思念化作永恒的守护。",
+        365: "周年纪念：对年。一年轮回，爱从未消失，你在我心里永远占据一个位置。"
+    };
 
-            if (!dateInput || !timeInput) {
-                resultsDiv.innerHTML = '<p style="color: red; text-align: center;">请完整输入离世日期和时间。</p>';
-                return;
-            }
+    const getWeekTitle = (n) => {
+        const map = { 1: "头", 2: "二", 3: "三", 4: "四", 5: "五", 6: "六", 7: "七" };
+        return map[n] + "七纪念";
+    };
 
-            const [year, month, day] = dateInput.split('-').map(Number);
-            const [hour, minute] = timeInput.split(':').map(Number);
+    function runLogic() {
+        const dVal = document.getElementById('pDate').value;
+        const tVal = document.getElementById('pTime').value;
+        const resArea = document.getElementById('results');
 
-            // 1. 确定起始日 (Start Date)
-            // JavaScript Month is 0-indexed (Jan=0)
-            let startDate = new Date(year, month - 1, day, hour, minute); 
+        if(!dVal) { alert("请选择日期"); return; }
 
-            // 2. 计算规则 - 特殊时间判断 (23:00 及以后)
-            if (hour >= 23) {
-                // 起始日延后 1 天
-                startDate.setDate(startDate.getDate() + 1);
-                resultsDiv.innerHTML += `<p style="color: #A52A2A; text-align: center; margin-bottom: 20px;">**起始日顺延：** 离世时间 (${timeInput}) 在 23:00 或之后，起始日延后至 ${startDate.getFullYear()}年${startDate.getMonth() + 1}月${startDate.getDate()}日。</p>`;
-            } else {
-                 resultsDiv.innerHTML += `<p style="color: #5D493E; text-align: center; margin-bottom: 20px;">起始日：${startDate.getFullYear()}年${startDate.getMonth() + 1}月${startDate.getDate()}日。</p>`;
-            }
+        resArea.innerHTML = "";
+        let [y, m, d] = dVal.split('-').map(Number);
+        let [hh, mm] = tVal.split(':').map(Number);
 
-
-            // 获取确定后的起始日的年/月/日 (方便后续日期加法计算)
-            const startYear = startDate.getFullYear();
-            const startMonth = startDate.getMonth(); // 0-indexed
-            const startDay = startDate.getDate();
-
-            // 2. 循环计算逢七纪念日 (n=1 to 7)
-            for (let n = 1; n <= 7; n++) {
-                // 基础公式: 起始日 + (n * 7 - 1) 天
-                const daysToAdd = n * 7 - 1;
-
-                // 创建新的日期对象进行计算
-                let commemDate = new Date(startYear, startMonth, startDay);
-                commemDate.setDate(commemDate.getDate() + daysToAdd);
-
-                const commemYear = commemDate.getFullYear();
-                const commemMonth = commemDate.getMonth() + 1; // 1-indexed
-                const commemDay = commemDate.getDate();
-
-                // 3. 融合 lunar.js 获取黄历信息
-                let lunarInfo = '（lunar.js 未加载或计算失败）';
-                let isHighlight = (n === 1 || n === 3 || n === 5 || n === 7); // 4. 着重标注
-                let title = ['头七', '二七', '三七', '四七', '五七', '六七', '七七'][n-1];
-                let meaning = MEMORIAL_MEANING[n];
-
-                try {
-                    if (typeof Solar !== 'undefined' && Solar.fromYmdHms) {
-                        // 使用 lunar.js 的 Solar.fromYmdHms (月是 1-indexed)
-                        const solar = Solar.fromYmdHms(commemYear, commemMonth, commemDay, 0, 0, 0);
-                        const lunar = solar.getLunar();
-                        
-                        // toFullString 包含农历日期、干支以及黄历的宜忌等完整信息
-                        lunarInfo = lunar.toFullString();
-                    }
-                } catch (e) {
-                    console.error("Error using lunar.js:", e);
-                    lunarInfo = '（lunar.js 调用出错，请检查文件是否完整）';
-                }
-
-                const itemHtml = `
-                    <div class="result-item ${isHighlight ? 'highlight' : ''}">
-                        <h3>${title}
-                        <div class="date-info">
-                            阳历日期：<strong>${commemYear}年${commemMonth}月${commemDay}日</strong><br>
-                        </div>
-                        <p><strong>纪念意义：</strong>${meaning}</p>
-                        <div class="lunar-info">
-                            <strong>黄历信息：</strong>${lunarInfo}
-                        </div>
-                    </div>
-                `;
-                resultsDiv.innerHTML += itemHtml;
-            }
+        let baseDate = new Date(y, m-1, d);
+        
+        if(hh >= 23) {
+            baseDate.setDate(baseDate.getDate() + 1);
+            resArea.innerHTML = `<p style="text-align:center; color:#CD5C5C; font-size:12px; margin-bottom:15px;">※ 深夜23:00后算作次日起始</p>`;
         }
 
-        // 初始化：设置默认日期为今天，方便用户操作
-        document.addEventListener('DOMContentLoaded', () => {
-            const now = new Date();
-            const year = now.getFullYear();
-            const month = String(now.getMonth() + 1).padStart(2, '0');
-            const day = String(now.getDate()).padStart(2, '0');
-            document.getElementById('passingDate').value = `${year}-${month}-${day}`;
+        // 1. 生成一七到七七
+        for(let i=1; i<=7; i++) {
+            // 头、三、五、七突出显示
+            const isHigh = [1, 3, 5, 7].includes(i);
+            createNode(baseDate, i*7-1, isHigh, getWeekTitle(i), TIPS[i]);
+        }
+
+        // 2. 生成百天 (普通)
+        createNode(baseDate, 99, false, "百天纪念 (卒哭)", TIPS[100]);
+
+        // 3. 生成周年 (普通)
+        calcAnniv(baseDate);
+
+        document.getElementById('sBtn').style.display = "block";
+    }
+
+    function createNode(base, add, isHigh, title, note) {
+        let target = new Date(base);
+        target.setDate(target.getDate() + add);
+        
+        const ty = target.getFullYear();
+        const tm = target.getMonth() + 1;
+        const td = target.getDate();
+
+        let lInfo = "获取中...";
+        try {
+            if(typeof Solar !== 'undefined') {
+                lInfo = Solar.fromYmd(ty, tm, td).getLunar().toFullString();
+            }
+        } catch(e) { lInfo = "农历查询不可用"; }
+
+        const div = document.createElement('div');
+        div.className = `result-item ${isHigh ? 'highlight' : ''}`;
+        div.innerHTML = `
+            <h3>${title}</h3>
+            <div class="date-text">${ty}年${tm}月${td}日</div>
+            <div class="meaning">${note}</div>
+            <div class="lunar">农历：${lInfo}</div>
+        `;
+        document.getElementById('results').appendChild(div);
+    }
+
+    function calcAnniv(base) {
+        try {
+            if(typeof Solar !== 'undefined') {
+                const s = Solar.fromYmd(base.getFullYear(), base.getMonth()+1, base.getDate());
+                const l = s.getLunar();
+                const nl = Lunar.fromYmd(l.getYear() + 1, l.getMonth(), l.getDay());
+                const ns = nl.getSolar();
+
+                const div = document.createElement('div');
+                div.className = "result-item";
+                div.innerHTML = `
+                    <h3>周年纪念 (对年)</h3>
+                    <div class="date-text">${ns.getYear()}年${ns.getMonth()}月${ns.getDay()}日</div>
+                    <div class="meaning">${TIPS[365]}</div>
+                    <div class="lunar">农历回归：${nl.toFullString()}</div>
+                `;
+                document.getElementById('results').appendChild(div);
+            }
+        } catch(e) {}
+    }
+
+    function exportImg() {
+        const card = document.getElementById('mainCard');
+        const btns = document.querySelector('.btn-group');
+        const wm = document.getElementById('wm');
+
+        btns.style.visibility = "hidden";
+        wm.style.display = "block";
+
+        html2canvas(card, {
+            scale: 2,
+            backgroundColor: "#F5F5DC",
+            useCORS: true
+        }).then(canvas => {
+            const link = document.createElement('a');
+            link.download = `爱宠纪念清单_${new Date().getTime()}.png`;
+            link.href = canvas.toDataURL();
+            link.click();
+            btns.style.visibility = "visible";
+            wm.style.display = "none";
         });
-    </script>
+    }
+
+    window.onload = () => {
+        document.getElementById('pDate').valueAsDate = new Date();
+    }
+</script>
 
 </body>
 </html>
